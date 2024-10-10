@@ -34,7 +34,19 @@ tasks.named<BootRun>("bootRun") {
     systemProperties["spring.profiles.active"] = "production";
 }
 
+tasks.register("run") {
+    group = "popular"
+    description = "Runs gradle's bootRun task."
+    dependsOn("bootRun")
+}
+
 tasks.named<Test>("test") {
     systemProperties["spring.profiles.active"] = "testing";
     useJUnitPlatform()
+}
+
+tasks.register("runTests") {
+    group = "popular"
+    description = "Runs gradle's test task."
+    dependsOn("test")
 }
