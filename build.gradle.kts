@@ -1,4 +1,4 @@
-import org.springframework.boot.gradle.tasks.run.BootRun;
+import org.springframework.boot.gradle.tasks.run.BootRun
 
 plugins {
     java
@@ -25,28 +25,40 @@ dependencies {
     runtimeOnly("mysql:mysql-connector-java:8.0.33")
     developmentOnly("org.springframework.boot:spring-boot-devtools")
 
-    // Testing
+    // For testing
     testImplementation("org.springframework.boot:spring-boot-starter-test")
     testRuntimeOnly("org.junit.platform:junit-platform-launcher")
 }
 
+// Modify original gradle tasks
 tasks.named<BootRun>("bootRun") {
-    systemProperties["spring.profiles.active"] = "production";
+    systemProperties["spring.profiles.active"] = "production"
 }
 
-tasks.register("run") {
-    group = "popular"
-    description = "Runs gradle's bootRun task."
-    dependsOn("bootRun")
+tasks.named<BootRun>("bootTestRun") {
+    systemProperties["spring.profiles.active"] = "testing"
 }
 
 tasks.named<Test>("test") {
-    systemProperties["spring.profiles.active"] = "testing";
+    systemProperties["spring.profiles.active"] = "testing"
     useJUnitPlatform()
+}
+
+// Create custom gradle tasks
+tasks.register("runApp") {
+    group = "popular"
+    description = "Runs the Spring Boot app in production environment."
+    dependsOn("bootRun")
+}
+
+tasks.register("runTestingApp") {
+    group = "popular"
+    description = "Runs the Spring Boot app in testing environment."
+    dependsOn("bootRun")
 }
 
 tasks.register("runTests") {
     group = "popular"
-    description = "Runs gradle's test task."
+    description = "Runs tests."
     dependsOn("test")
 }

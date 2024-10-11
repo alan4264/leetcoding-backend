@@ -5,19 +5,16 @@ import org.springframework.boot.autoconfigure.SpringBootApplication;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RestController;
 import io.github.cdimascio.dotenv.Dotenv;
-import io.github.cdimascio.dotenv.DotenvEntry;
 
 
 @SpringBootApplication
 @RestController
-public class LeetCoding {
+public class Leetcoding {
     public static void main(String[] args) {
-        Dotenv dotenv = Dotenv.load();
-        for (DotenvEntry pair : dotenv.entries()) {
-            System.setProperty(pair.getKey(), pair.getValue());
-        }
+        String environment = System.getProperty("spring.profiles.active");
+        Dotenv.configure().filename(".env." + environment).systemProperties().load();
 
-        SpringApplication.run(LeetCoding.class, args);
+        SpringApplication.run(Leetcoding.class, args);
     }
 
     @GetMapping("/hello")
