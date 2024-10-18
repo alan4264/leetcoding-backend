@@ -14,12 +14,14 @@ java {
 
 repositories {
     mavenCentral()
+    mavenLocal()
 }
 
 dependencies {
     implementation("org.springframework.boot:spring-boot-starter-web")
     implementation("org.springframework.boot:spring-boot-starter-data-jpa")
     implementation("io.github.cdimascio:dotenv-java:3.0.0")
+    implementation("com.alan.tools:java-tools:0.0.0")
     compileOnly("org.projectlombok:lombok")
     annotationProcessor("org.projectlombok:lombok")
     runtimeOnly("mysql:mysql-connector-java:8.0.33")
@@ -54,7 +56,7 @@ tasks.register("runApp") {
 tasks.register("runTestingApp") {
     group = "popular"
     description = "Runs the Spring Boot app in testing environment."
-    dependsOn("bootRun")
+    dependsOn("bootTestRun")
 }
 
 tasks.register("runTests") {
