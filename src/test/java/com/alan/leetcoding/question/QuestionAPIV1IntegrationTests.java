@@ -16,6 +16,7 @@ import org.springframework.test.context.DynamicPropertyRegistry;
 import org.springframework.test.context.DynamicPropertySource;
 import java.net.URI;
 import java.net.http.HttpResponse;
+import org.springframework.web.util.UriComponentsBuilder;
 
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
 public class QuestionAPIV1IntegrationTests {
@@ -41,14 +42,30 @@ public class QuestionAPIV1IntegrationTests {
     }
 
     @Test
-    void testUserCreatedMatchesInput() {
+    void testCreateUserUserCreatedMatchesInput() {
         ObjectNode requestJson = new ObjectMapper().createObjectNode()
             .put("id", 5)
             .put("url", "dfsd");
+        HttpResponse<String> response = sendHttpRequest("POST", uri, requestJson);
         ObjectNode expectedResponseJson = requestJson.deepCopy()
             .putNull("timesReviewed")
             .putNull("reviewDueDate");
-        HttpResponse<String> response = sendHttpRequest("POST", uri, requestJson);
+        assertEquals(response.body(), expectedResponseJson.toString());
+    }
+
+    @Test
+    void testGetQuestionMatchesDataInDatabase() {
+        UriComponentsBuilder getURI = UriComponentsBuilder.fromUri(uri).path("/{id}");
+        int id = 5;
+        ObjectNode requestJson = new ObjectMapper().createObjectNode()
+            .put("id", id)
+            .put("url", "dfsd");
+        sendHttpRequest("POST", uri, requestJson);
+
+        HttpResponse<String> response = sendHttpRequest("GET", getURI.build(id), requestJson);
+        ObjectNode expectedResponseJson = requestJson.deepCopy()
+            .putNull("timesReviewed")
+            .putNull("reviewDueDate");
         assertEquals(response.body(), expectedResponseJson.toString());
     }
 }

@@ -1,6 +1,7 @@
 package com.alan.leetcoding.question;
 
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 @RestController
@@ -11,6 +12,11 @@ public class QuestionController{
     @Autowired
     public QuestionController(QuestionService questionService) {
         this.questionService = questionService;
+    }
+
+    @GetMapping("/{id}")
+    public Question getQuestion(@PathVariable int id) {
+        return questionService.getQuestion(id).get();
     }
 
     @PostMapping
