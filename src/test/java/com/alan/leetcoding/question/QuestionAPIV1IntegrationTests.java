@@ -1,6 +1,6 @@
 package com.alan.leetcoding.question;
 
-import static com.alan.tools.StaticMethods.sendHttpRequest;
+import static com.alan.tools.Http.sendHttpRequest;
 import static com.alan.tools.StaticMethods.traceIfException;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import com.fasterxml.jackson.databind.ObjectMapper;
