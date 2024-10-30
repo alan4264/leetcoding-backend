@@ -2,7 +2,7 @@ package com.alan.leetcoding.question;
 
 import static com.alan.tools.Http.sendHttpRequest;
 import static com.alan.tools.StaticMethods.traceIfException;
-import static org.junit.jupiter.api.Assertions.assertEquals;
+import static com.alan.tools.StaticMethods.assertResponseBodyIs;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.node.ObjectNode;
 import io.github.cdimascio.dotenv.Dotenv;
@@ -17,7 +17,6 @@ import org.springframework.test.context.DynamicPropertySource;
 import java.net.URI;
 import java.net.http.HttpResponse;
 import java.time.LocalDate;
-
 import org.springframework.web.util.UriComponentsBuilder;
 
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
@@ -52,7 +51,7 @@ public class QuestionAPIV1IntegrationTests {
         ObjectNode expectedResponseJson = requestJson.deepCopy()
             .putNull("timesReviewed")
             .putNull("reviewDueDate");
-        assertEquals(response.body(), expectedResponseJson.toString());
+        assertResponseBodyIs(response, expectedResponseJson);
     }
 
     @Test
@@ -68,7 +67,7 @@ public class QuestionAPIV1IntegrationTests {
         ObjectNode expectedResponseJson = requestJson.deepCopy()
             .putNull("timesReviewed")
             .putNull("reviewDueDate");
-        assertEquals(response.body(), expectedResponseJson.toString());
+        assertResponseBodyIs(response, expectedResponseJson);
     }
 
     @Test
@@ -89,6 +88,26 @@ public class QuestionAPIV1IntegrationTests {
         ObjectNode expectedResponseJson = requestJson.deepCopy()
             .put("timesReviewed", 5)
             .put("reviewDueDate", LocalDate.now().plusDays(30).toString());
-        assertEquals(response.body(), expectedResponseJson.toString());
+        assertResponseBodyIs(response, expectedResponseJson);
+    }
+
+    @Test
+    void testOldestDueQuestionThatTheOldestDueQuestionIsReturned() {
+        ObjectNode oldest = new ObjectMapper().createObjectNode()
+            .put("id", 3)
+            .put("reviewDueDate", LocalDate.now().plusDays(-30).toString());
+        sendHttpRequest("POST", uri, oldest);
+
+        ObjectNode older = new ObjectMapper().createObjectNode()
+            .put("id", 4)
+            .put("reviewDueDate", LocalDate.now().plusDays(-10).toString());
+        sendHttpRequest("POST", uri, older);
+
+        UriComponentsBuilder oldestDueURI = UriComponentsBuilder.fromUri(uri).path("/oldestDue");
+        ObjectNode expectedResponseJson = oldest.deepCopy()
+            .putNull("url")
+            .putNull("timesReviewed");
+        HttpResponse<String> response = sendHttpRequest("GET", oldestDueURI.build().toUri());
+        assertResponseBodyIs(response, expectedResponseJson);
     }
 }

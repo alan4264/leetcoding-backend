@@ -21,4 +21,8 @@ public class QuestionService {
     public boolean reviewQuestionToday(int id, int timesReviewed) {
         return questionRepository.reviewQuestionToday(id, timesReviewed) == 1;
     }
+
+    public Optional<Question> getOldestDueQuestion() {
+        return questionRepository.findOldestDueQuestion();
+    }
 }

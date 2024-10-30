@@ -5,18 +5,18 @@ import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 import org.springframework.transaction.annotation.Transactional;
-
-import java.util.List;
+import java.util.Optional;
 
 public interface QuestionRepository extends JpaRepository<Question, Integer>{
     @Query(value =  """
                     SELECT *
                     FROM question
-                    WHERE review_due_date >= CURRENT_DATE()
-                    ORDER BY review_due_date DESC;
+                    WHERE review_due_date <= CURRENT_DATE()
+                    ORDER BY review_due_date ASC
+                    LIMIT 1;
                     """,
         nativeQuery = true)
-    List<Question> findAllDueQuestions();
+    Optional<Question> findOldestDueQuestion();
 
     @Query(value =  """
                     WITH WaitDays AS (
@@ -28,7 +28,7 @@ public interface QuestionRepository extends JpaRepository<Question, Integer>{
                     UPDATE question
                     SET times_reviewed = :timesReviewed,
                         review_due_date = CURRENT_DATE() + INTERVAL (SELECT result FROM WaitDays) DAY
-                    WHERE id = :id
+                    WHERE id = :id;
                     """,
         nativeQuery = true)
     @Modifying
