@@ -16,6 +16,8 @@ import org.springframework.test.context.DynamicPropertyRegistry;
 import org.springframework.test.context.DynamicPropertySource;
 import java.net.URI;
 import java.net.http.HttpResponse;
+import java.time.LocalDate;
+
 import org.springframework.web.util.UriComponentsBuilder;
 
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
@@ -42,9 +44,9 @@ public class QuestionAPIV1IntegrationTests {
     }
 
     @Test
-    void testCreateUserUserCreatedMatchesInput() {
+    void testCreateQuestionThatQuestionCreatedMatchesInput() {
         ObjectNode requestJson = new ObjectMapper().createObjectNode()
-            .put("id", 5)
+            .put("id", 6)
             .put("url", "dfsd");
         HttpResponse<String> response = sendHttpRequest("POST", uri, requestJson);
         ObjectNode expectedResponseJson = requestJson.deepCopy()
@@ -54,18 +56,39 @@ public class QuestionAPIV1IntegrationTests {
     }
 
     @Test
-    void testGetQuestionMatchesDataInDatabase() {
+    void testGetQuestionThatResultMatchesDataInDatabase() {
         UriComponentsBuilder getURI = UriComponentsBuilder.fromUri(uri).path("/{id}");
-        int id = 5;
+        int id = 4;
         ObjectNode requestJson = new ObjectMapper().createObjectNode()
             .put("id", id)
             .put("url", "dfsd");
         sendHttpRequest("POST", uri, requestJson);
 
-        HttpResponse<String> response = sendHttpRequest("GET", getURI.build(id), requestJson);
+        HttpResponse<String> response = sendHttpRequest("GET", getURI.build(id));
         ObjectNode expectedResponseJson = requestJson.deepCopy()
             .putNull("timesReviewed")
             .putNull("reviewDueDate");
+        assertEquals(response.body(), expectedResponseJson.toString());
+    }
+
+    @Test
+    void testReviewQuestionTodayThatFieldsGetUpdatedCorrectly() {
+        UriComponentsBuilder reviewURI = UriComponentsBuilder.fromUri(uri).path("/{id}/reviewToday");
+        int id = 4;
+        ObjectNode requestJson = new ObjectMapper().createObjectNode()
+            .put("id", id)
+            .put("url", "dfsd");
+        sendHttpRequest("POST", uri, requestJson);
+
+        ObjectNode updateTimesReviewed = new ObjectMapper().createObjectNode()
+            .put("timesReviewed", 5);
+        sendHttpRequest("PATCH", reviewURI.build(id), updateTimesReviewed);
+
+        UriComponentsBuilder getURI = UriComponentsBuilder.fromUri(uri).path("/{id}");
+        HttpResponse<String> response = sendHttpRequest("GET", getURI.build(id));
+        ObjectNode expectedResponseJson = requestJson.deepCopy()
+            .put("timesReviewed", 5)
+            .put("reviewDueDate", LocalDate.now().plusDays(30).toString());
         assertEquals(response.body(), expectedResponseJson.toString());
     }
 }

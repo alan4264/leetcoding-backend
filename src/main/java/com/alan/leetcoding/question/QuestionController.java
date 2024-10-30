@@ -24,4 +24,8 @@ public class QuestionController{
         return questionService.createQuestion(question);
     }
 
+    @PatchMapping("/{id}/reviewToday")
+    public boolean reviewQuestionToday(@PathVariable int id, @RequestBody Question question) {
+        return questionService.reviewQuestionToday(id, question.getTimesReviewed());
+    }
 }
