@@ -1,0 +1,21 @@
+package com.alan.leetcoding.config;
+
+import com.alan.leetcoding.question.Question;
+import com.alan.leetcoding.question.QuestionRepository;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.CommandLineRunner;
+import org.springframework.context.annotation.Profile;
+import org.springframework.stereotype.Component;
+import java.time.LocalDate;
+
+@Component
+@Profile("testing")
+public class DevelopmentInitialData implements CommandLineRunner {
+    @Autowired
+    private QuestionRepository questionRepository;
+
+    @Override
+    public void run(String... args) throws Exception {
+        questionRepository.save(new Question(5, "http://www.abc.com", 5, LocalDate.now()));
+    }
+}
