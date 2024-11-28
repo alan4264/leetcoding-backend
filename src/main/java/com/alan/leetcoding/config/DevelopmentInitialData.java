@@ -17,5 +17,6 @@ public class DevelopmentInitialData implements CommandLineRunner {
     @Override
     public void run(String... args) throws Exception {
         questionRepository.save(new Question(5, "http://www.abc.com", 5, LocalDate.now()));
+        questionRepository.save(new Question(10, "http://www.google.ca", 2, LocalDate.now().minusDays(1)));
     }
 }

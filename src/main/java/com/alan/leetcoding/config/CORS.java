@@ -12,6 +12,6 @@ public class CORS implements WebMvcConfigurer {
     public void addCorsMappings(CorsRegistry cors) {
         cors.addMapping("/**")
             .allowedOrigins("http://localhost")
-            .allowedMethods("GET");
+            .allowedMethods("GET", "PATCH");
     }
 }

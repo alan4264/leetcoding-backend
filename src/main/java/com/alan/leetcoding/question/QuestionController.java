@@ -26,8 +26,13 @@ public class QuestionController{
     }
 
     @PatchMapping("/{id}/reviewToday")
-    public boolean reviewQuestionToday(@PathVariable int id, @RequestBody Question question) {
-        return questionService.reviewQuestionToday(id, question.getTimesReviewed());
+    public ResponseEntity reviewQuestionToday(@PathVariable int id, @RequestBody Question question) {
+        boolean isSuccess = questionService.reviewQuestionToday(id, question.getTimesReviewed());
+        if (isSuccess) {
+            return ResponseEntity.status(200).build();
+        } else {
+            return ResponseEntity.status(404).build();
+        }
     }
 
     @GetMapping("/oldestDue")
