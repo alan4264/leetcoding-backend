@@ -2,8 +2,11 @@ package com.alan.leetcoding.question;
 
 import static com.alan.tools.Http.sendHttpRequest;
 import static com.alan.tools.StaticMethods.traceIfException;
-import static com.alan.tools.StaticMethods.assertResponseBodyIs;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+
+import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.fasterxml.jackson.databind.node.ArrayNode;
 import com.fasterxml.jackson.databind.node.ObjectNode;
 import io.github.cdimascio.dotenv.Dotenv;
 import io.github.cdimascio.dotenv.DotenvEntry;
@@ -15,8 +18,9 @@ import org.springframework.boot.test.web.server.LocalServerPort;
 import org.springframework.test.context.DynamicPropertyRegistry;
 import org.springframework.test.context.DynamicPropertySource;
 import java.net.URI;
-import java.net.http.HttpResponse;
 import java.time.LocalDate;
+import java.util.ArrayList;
+import java.util.List;
 import org.springframework.web.util.UriComponentsBuilder;
 
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
@@ -43,15 +47,44 @@ public class QuestionAPIV1IntegrationTests {
     }
 
     @Test
+    void testJsonFormat() {
+        // Create a question in the database.
+        int id = 4;
+        String url = "dfsd";
+        int timesReviewed = 3;
+        LocalDate reviewDueDate = LocalDate.now();
+        questionRepository.save(new Question(id, url, timesReviewed, reviewDueDate));
+
+        // Retrieve its Json representation from the server.
+        UriComponentsBuilder oldestDueURI = UriComponentsBuilder.fromUri(uri).path("/oldestDue");
+        JsonNode responseJson = sendHttpRequest("GET", oldestDueURI.build(id));
+
+        // Spring Boot's Json representation of Dates is like this.
+        List<Integer> numbers = new ArrayList<>();
+        numbers.add(reviewDueDate.getYear());
+        numbers.add(reviewDueDate.getMonthValue());
+        numbers.add(reviewDueDate.getDayOfMonth());
+        ArrayNode expectedDate = new ObjectMapper().valueToTree(numbers);
+
+        // Confirm the entire Json is as expected.
+        ObjectNode expectedJson = new ObjectMapper().createObjectNode()
+            .put("id", id)
+            .put("url", url)
+            .put("timesReviewed", timesReviewed)
+            .set("reviewDueDate", expectedDate);
+        assertEquals(responseJson, expectedJson);
+    }
+
+    @Test
     void testCreateQuestionThatQuestionCreatedMatchesInput() {
         ObjectNode requestJson = new ObjectMapper().createObjectNode()
             .put("id", 6)
             .put("url", "dfsd");
-        HttpResponse<String> response = sendHttpRequest("POST", uri, requestJson);
-        ObjectNode expectedResponseJson = requestJson.deepCopy()
+        JsonNode responseJson = sendHttpRequest("POST", uri, requestJson);
+        ObjectNode expectedJson = requestJson.deepCopy()
             .putNull("timesReviewed")
             .putNull("reviewDueDate");
-        assertResponseBodyIs(response, expectedResponseJson);
+        assertEquals(responseJson, expectedJson);
     }
 
     @Test
@@ -63,51 +96,45 @@ public class QuestionAPIV1IntegrationTests {
             .put("url", "dfsd");
         sendHttpRequest("POST", uri, requestJson);
 
-        HttpResponse<String> response = sendHttpRequest("GET", getURI.build(id));
-        ObjectNode expectedResponseJson = requestJson.deepCopy()
+        JsonNode responseJson = sendHttpRequest("GET", getURI.build(id));
+        ObjectNode expectedJson = requestJson.deepCopy()
             .putNull("timesReviewed")
             .putNull("reviewDueDate");
-        assertResponseBodyIs(response, expectedResponseJson);
+        assertEquals(responseJson, expectedJson);
     }
 
     @Test
-    void testReviewQuestionTodayThatFieldsGetUpdatedCorrectly() {
-        UriComponentsBuilder reviewURI = UriComponentsBuilder.fromUri(uri).path("/{id}/reviewToday");
+    void testReviewToday() {
+        // Create a question.
         int id = 4;
-        ObjectNode requestJson = new ObjectMapper().createObjectNode()
-            .put("id", id)
-            .put("url", "dfsd");
-        sendHttpRequest("POST", uri, requestJson);
+        questionRepository.save(new Question(id, "dfsd", null, null));
 
-        ObjectNode updateTimesReviewed = new ObjectMapper().createObjectNode()
+        // Use the /reviewToday endpoint to update it.
+        UriComponentsBuilder reviewURI = UriComponentsBuilder.fromUri(uri).path("/{id}/reviewToday");
+        ObjectNode body = new ObjectMapper().createObjectNode()
             .put("timesReviewed", 5);
-        sendHttpRequest("PATCH", reviewURI.build(id), updateTimesReviewed);
+        sendHttpRequest("PATCH", reviewURI.build(id), body);
 
-        UriComponentsBuilder getURI = UriComponentsBuilder.fromUri(uri).path("/{id}");
-        HttpResponse<String> response = sendHttpRequest("GET", getURI.build(id));
-        ObjectNode expectedResponseJson = requestJson.deepCopy()
-            .put("timesReviewed", 5)
-            .put("reviewDueDate", LocalDate.now().plusDays(30).toString());
-        assertResponseBodyIs(response, expectedResponseJson);
+        // Its timesReviewed and reviewDueDate fields should be updated.
+        Question question = questionRepository.findById(id).get();
+        assertEquals(question.getTimesReviewed(), 5);
+        assertEquals(question.getReviewDueDate(), LocalDate.now().plusDays(30));
     }
 
     @Test
-    void testOldestDueQuestionThatTheOldestDueQuestionIsReturned() {
-        ObjectNode oldest = new ObjectMapper().createObjectNode()
-            .put("id", 3)
-            .put("reviewDueDate", LocalDate.now().plusDays(-30).toString());
-        sendHttpRequest("POST", uri, oldest);
+    void testOldestDue() {
+        // Create the oldest question.
+        int oldestId = 3;
+        LocalDate oldestReviewDueDate = LocalDate.now().plusDays(-30);
+        questionRepository.save(new Question(oldestId, null, null, oldestReviewDueDate));
 
-        ObjectNode older = new ObjectMapper().createObjectNode()
-            .put("id", 4)
-            .put("reviewDueDate", LocalDate.now().plusDays(-10).toString());
-        sendHttpRequest("POST", uri, older);
+        // Create another question newer than the oldest.
+        LocalDate newerReviewDueDate = LocalDate.now().plusDays(-10);
+        questionRepository.save(new Question(4, null, null, newerReviewDueDate));
 
+        // Confirm the oldest question is returned.
         UriComponentsBuilder oldestDueURI = UriComponentsBuilder.fromUri(uri).path("/oldestDue");
-        ObjectNode expectedResponseJson = oldest.deepCopy()
-            .putNull("url")
-            .putNull("timesReviewed");
-        HttpResponse<String> response = sendHttpRequest("GET", oldestDueURI.build().toUri());
-        assertResponseBodyIs(response, expectedResponseJson);
+        JsonNode responseJson = sendHttpRequest("GET", oldestDueURI.build().toUri());
+        assertEquals(responseJson.get("id").asInt(), oldestId);
     }
 }

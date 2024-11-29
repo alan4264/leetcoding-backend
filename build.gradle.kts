@@ -1,3 +1,4 @@
+import org.gradle.internal.classpath.Instrumented.systemProperty
 import org.springframework.boot.gradle.tasks.run.BootRun
 
 plugins {
@@ -21,24 +22,28 @@ dependencies {
     implementation("org.springframework.boot:spring-boot-starter-web")
     implementation("org.springframework.boot:spring-boot-starter-data-jpa")
     implementation("io.github.cdimascio:dotenv-java:3.0.0")
-    implementation("com.alan.tools:java-tools:0.0.0")
-    compileOnly("org.projectlombok:lombok")
-    annotationProcessor("org.projectlombok:lombok")
+    implementation("com.alan.tools:java-tools:0.1.0")
+    compileOnly("org.projectlombok:lombok:1.18.34")
+    annotationProcessor("org.projectlombok:lombok:1.18.34")
     runtimeOnly("mysql:mysql-connector-java:8.0.33")
     developmentOnly("org.springframework.boot:spring-boot-devtools")
 
     // For testing
     testImplementation("org.springframework.boot:spring-boot-starter-test")
-    testRuntimeOnly("org.junit.platform:junit-platform-launcher")
+    testRuntimeOnly("org.junit.platform:junit-platform-launcher:1.11.1")
 }
 
 // Modify original gradle tasks
+//tasks.named<DefaultTask>("build") {
+//    systemProperty("spring.profiles.active", "production")
+//}
+
 tasks.named<BootRun>("bootRun") {
     systemProperties["spring.profiles.active"] = "production"
 }
 
 tasks.named<BootRun>("bootTestRun") {
-    systemProperties["spring.profiles.active"] = "testing"
+    systemProperty("spring.profiles.active", "testing")
 }
 
 tasks.named<Test>("test") {
