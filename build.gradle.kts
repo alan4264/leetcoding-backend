@@ -48,17 +48,15 @@ tasks.named<Test>("test") {
 }
 
 // Create some custom gradle tasks.
-tasks.register("createJar") {
+tasks.register("Build") {
     group = "popular"
     dependsOn("bootJar")
 }
-tasks.register("runTestingApp") {
+tasks.register("RunDevelopmentApp") {
     group = "popular"
-    description = "Runs the Spring Boot app in testing environment."
     dependsOn("bootTestRun")
 }
-tasks.register("runTests") {
+tasks.register("Test") {
     group = "popular"
-    description = "Runs tests."
     dependsOn("test")
 }
