@@ -37,7 +37,10 @@ public class QuestionAPIV1IntegrationTests {
     @DynamicPropertySource
     static void dynamicProperties(DynamicPropertyRegistry registry) {
         String profile = "development";
-        Dotenv.configure().filename(".env." + profile).systemProperties().load();
+        Dotenv.configure()
+            .directory("D:/Projects/leetcoding/backend")
+            .filename(".env." + profile)
+            .systemProperties().load();
     }
 
     @BeforeEach

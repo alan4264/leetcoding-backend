@@ -19,7 +19,10 @@ public class Leetcoding {
 
         // Set profile. Use env file accordingly.
         System.setProperty("spring.profiles.active", profile);
-        Dotenv.configure().filename(".env." + profile).systemProperties().load();
+        Dotenv.configure()
+            .directory("D:/Projects/leetcoding/backend")
+            .filename(".env." + profile)
+            .systemProperties().load();
 
         SpringApplication.run(Leetcoding.class, args);
     }
