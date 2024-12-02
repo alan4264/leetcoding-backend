@@ -9,7 +9,7 @@ import org.springframework.stereotype.Component;
 import java.time.LocalDate;
 
 @Component
-@Profile("testing")
+@Profile("development")
 public class DevelopmentInitialData implements CommandLineRunner {
     @Autowired
     private QuestionRepository questionRepository;

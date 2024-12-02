@@ -10,8 +10,16 @@ import io.github.cdimascio.dotenv.Dotenv;
 @RestController
 public class Leetcoding {
     public static void main(String[] args) {
-        String environment = System.getProperty("spring.profiles.active");
-        Dotenv.configure().filename(".env." + environment).systemProperties().load();
+        // Try to determine spring profile from the environment, from outside the Java app.
+        String profile = "development";
+        String profileFromEnvironment = System.getenv("SPRING_PROFILES_ACTIVE");
+        if (profileFromEnvironment != null) {
+            profile = profileFromEnvironment;
+        }
+
+        // Set profile. Use env file accordingly.
+        System.setProperty("spring.profiles.active", profile);
+        Dotenv.configure().filename(".env." + profile).systemProperties().load();
 
         SpringApplication.run(Leetcoding.class, args);
     }

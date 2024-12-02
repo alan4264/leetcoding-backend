@@ -3,13 +3,11 @@ package com.alan.leetcoding.question;
 import static com.alan.tools.Http.sendHttpRequest;
 import static com.alan.tools.StaticMethods.traceIfException;
 import static org.junit.jupiter.api.Assertions.assertEquals;
-
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.node.ArrayNode;
 import com.fasterxml.jackson.databind.node.ObjectNode;
 import io.github.cdimascio.dotenv.Dotenv;
-import io.github.cdimascio.dotenv.DotenvEntry;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -22,6 +20,8 @@ import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
 import org.springframework.web.util.UriComponentsBuilder;
+import org.springframework.core.env.Environment;
+
 
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
 public class QuestionAPIV1IntegrationTests {
@@ -31,13 +31,13 @@ public class QuestionAPIV1IntegrationTests {
     @Autowired
     private QuestionRepository questionRepository;
     private URI uri;
+    @Autowired
+    private Environment environment;
 
     @DynamicPropertySource
     static void dynamicProperties(DynamicPropertyRegistry registry) {
-        Dotenv dotenv = Dotenv.configure().filename(".env.testing").load();
-        for (DotenvEntry pair : dotenv.entries()) {
-            registry.add(pair.getKey(), () -> pair.getValue());
-        }
+        String profile = "development";
+        Dotenv.configure().filename(".env." + profile).systemProperties().load();
     }
 
     @BeforeEach

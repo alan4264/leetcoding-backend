@@ -1,4 +1,5 @@
 import org.gradle.internal.classpath.Instrumented.systemProperty
+import org.springframework.boot.gradle.tasks.bundling.BootJar
 import org.springframework.boot.gradle.tasks.run.BootRun
 
 plugins {
@@ -33,37 +34,29 @@ dependencies {
     testRuntimeOnly("org.junit.platform:junit-platform-launcher:1.11.1")
 }
 
-// Modify original gradle tasks
-//tasks.named<DefaultTask>("build") {
-//    systemProperty("spring.profiles.active", "production")
-//}
-
-tasks.named<BootRun>("bootRun") {
-    systemProperties["spring.profiles.active"] = "production"
+// Modify some original gradle tasks.
+tasks.named<BootJar>("bootJar") {
+    archiveBaseName.set("leetcoding-backend")
+    archiveVersion.set("0.0.0")
 }
-
 tasks.named<BootRun>("bootTestRun") {
-    systemProperty("spring.profiles.active", "testing")
+    environment["SPRING_PROFILES_ACTIVE"] = "development"
 }
-
 tasks.named<Test>("test") {
-    systemProperties["spring.profiles.active"] = "testing"
+    environment["SPRING_PROFILES_ACTIVE"] = "development"
     useJUnitPlatform()
 }
 
-// Create custom gradle tasks
-tasks.register("runApp") {
+// Create some custom gradle tasks.
+tasks.register("createJar") {
     group = "popular"
-    description = "Runs the Spring Boot app in production environment."
-    dependsOn("bootRun")
+    dependsOn("bootJar")
 }
-
 tasks.register("runTestingApp") {
     group = "popular"
     description = "Runs the Spring Boot app in testing environment."
     dependsOn("bootTestRun")
 }
-
 tasks.register("runTests") {
     group = "popular"
     description = "Runs tests."
