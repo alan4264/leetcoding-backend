@@ -8,11 +8,11 @@ import io.github.cdimascio.dotenv.Dotenv;
 
 @SpringBootApplication
 @RestController
-public class Leetcoding {
+public class Server {
     public static void main(String[] args) {
-        // Try to determine spring profile from the environment, from outside the Java app.
+        // Determine spring profile.
         String profile = "development";
-        String profileFromEnvironment = System.getenv("SPRING_PROFILES_ACTIVE");
+        String profileFromEnvironment = System.getProperty("SPRING_PROFILES_ACTIVE");
         if (profileFromEnvironment != null) {
             profile = profileFromEnvironment;
         }
@@ -24,6 +24,7 @@ public class Leetcoding {
             .filename(".env." + profile)
             .systemProperties().load();
 
-        SpringApplication.run(Leetcoding.class, args);
+        System.out.println("leetcoding-backend is running...");
+        SpringApplication.run(Server.class, args);
     }
 }
