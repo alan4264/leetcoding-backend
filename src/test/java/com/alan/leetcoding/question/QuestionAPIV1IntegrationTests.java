@@ -3,6 +3,7 @@ package com.alan.leetcoding.question;
 import static com.alan.tools.Http.sendHttpRequest;
 import static com.alan.tools.StaticMethods.traceIfException;
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.node.ArrayNode;
@@ -30,6 +31,8 @@ public class QuestionAPIV1IntegrationTests {
     private int port;
     @Autowired
     private QuestionRepository questionRepository;
+    @Autowired
+    private QuestionService questionService;
     private URI uri;
     @Autowired
     private Environment environment;
@@ -50,7 +53,7 @@ public class QuestionAPIV1IntegrationTests {
     }
 
     @Test
-    void testJsonFormat() {
+    void testJsonFormatOfControllersOutput() {
         // Create a question in the database.
         int id = 4;
         String url = "dfsd";
@@ -79,32 +82,32 @@ public class QuestionAPIV1IntegrationTests {
     }
 
     @Test
-    void testCreateQuestionThatQuestionCreatedMatchesInput() {
-        ObjectNode requestJson = new ObjectMapper().createObjectNode()
-            .put("id", 6)
-            .put("url", "dfsd");
-        JsonNode responseJson = sendHttpRequest("POST", uri, requestJson);
-        ObjectNode expectedJson = requestJson.deepCopy()
-            .putNull("timesReviewed")
-            .putNull("reviewDueDate");
-        assertEquals(responseJson, expectedJson);
+    void testCreateId() {
+        // Confirm a row with only an id is created in the database.
+        int id = 6;
+        questionService.createId(id);
+        Question question = questionRepository.findById(id).get();
+        assertEquals(question.getId(), id);
+        assertNull(question.getUrl());
+        assertNull(question.getTimesReviewed());
+        assertNull(question.getReviewDueDate());
     }
 
-    @Test
-    void testGetQuestionThatResultMatchesDataInDatabase() {
-        UriComponentsBuilder getURI = UriComponentsBuilder.fromUri(uri).path("/{id}");
-        int id = 4;
-        ObjectNode requestJson = new ObjectMapper().createObjectNode()
-            .put("id", id)
-            .put("url", "dfsd");
-        sendHttpRequest("POST", uri, requestJson);
-
-        JsonNode responseJson = sendHttpRequest("GET", getURI.build(id));
-        ObjectNode expectedJson = requestJson.deepCopy()
-            .putNull("timesReviewed")
-            .putNull("reviewDueDate");
-        assertEquals(responseJson, expectedJson);
-    }
+//    @Test
+//    void testGetQuestionThatResultMatchesDataInDatabase() {
+//        UriComponentsBuilder getURI = UriComponentsBuilder.fromUri(uri).path("/{id}");
+//        int id = 4;
+//        ObjectNode requestJson = new ObjectMapper().createObjectNode()
+//            .put("id", id)
+//            .put("url", "dfsd");
+//        sendHttpRequest("POST", uri, requestJson);
+//
+//        JsonNode responseJson = sendHttpRequest("GET", getURI.build(id));
+//        ObjectNode expectedJson = requestJson.deepCopy()
+//            .putNull("timesReviewed")
+//            .putNull("reviewDueDate");
+//        assertEquals(responseJson, expectedJson);
+//    }
 
     @Test
     void testReviewToday() {

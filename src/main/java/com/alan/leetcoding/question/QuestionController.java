@@ -15,15 +15,10 @@ public class QuestionController{
         this.questionService = questionService;
     }
 
-    @GetMapping("/{id}")
-    public Question getQuestion(@PathVariable int id) {
-        return questionService.getQuestion(id).get();
-    }
-
-    @PostMapping
-    public Question createQuestion(@RequestBody Question question) {
-        return questionService.createQuestion(question);
-    }
+//    @GetMapping("/{id}")
+//    public Question getQuestion(@PathVariable int id) {
+//        return questionService.getQuestion(id).get();
+//    }
 
     @PatchMapping("/{id}/reviewToday")
     public ResponseEntity reviewQuestionToday(@PathVariable int id, @RequestBody Question question) {

@@ -7,7 +7,18 @@ import org.springframework.data.repository.query.Param;
 import org.springframework.transaction.annotation.Transactional;
 import java.util.Optional;
 
+
 public interface QuestionRepository extends JpaRepository<Question, Integer>{
+
+    @Query(value = """
+                   INSERT INTO question (id)
+                   VALUES (:id);
+                   """,
+        nativeQuery = true)
+    @Modifying
+    @Transactional
+    int createQuestionUsingId(@Param("id") int id);
+
     @Query(value =  """
                     SELECT *
                     FROM question

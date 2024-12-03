@@ -8,6 +8,7 @@ import org.springframework.context.annotation.Profile;
 import org.springframework.stereotype.Component;
 import java.time.LocalDate;
 
+
 @Component
 @Profile("development")
 public class DevelopmentInitialData implements CommandLineRunner {
