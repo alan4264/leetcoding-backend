@@ -15,10 +15,6 @@ public class QuestionService {
         return questionRepository.createQuestionUsingId(id) == 1;
     }
 
-//    public Optional<Question> getQuestion(int id) {
-//        return questionRepository.findById(id);
-//    }
-
     public boolean reviewQuestionToday(int id, int timesReviewed) {
         return questionRepository.reviewQuestionToday(id, timesReviewed) == 1;
     }

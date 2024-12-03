@@ -5,6 +5,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import java.util.Optional;
 
+
 @RestController
 @RequestMapping("api/v1/questions")
 public class QuestionController{
@@ -14,11 +15,6 @@ public class QuestionController{
     public QuestionController(QuestionService questionService) {
         this.questionService = questionService;
     }
-
-//    @GetMapping("/{id}")
-//    public Question getQuestion(@PathVariable int id) {
-//        return questionService.getQuestion(id).get();
-//    }
 
     @PatchMapping("/{id}/reviewToday")
     public ResponseEntity reviewQuestionToday(@PathVariable int id, @RequestBody Question question) {

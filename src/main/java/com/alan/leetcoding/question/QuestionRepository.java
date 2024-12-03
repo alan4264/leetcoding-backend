@@ -9,7 +9,6 @@ import java.util.Optional;
 
 
 public interface QuestionRepository extends JpaRepository<Question, Integer>{
-
     @Query(value = """
                    INSERT INTO question (id)
                    VALUES (:id);
