@@ -2,7 +2,12 @@ package com.alan.leetcoding.question;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.*;
+import org.springframework.web.bind.annotation.PatchMapping;
+import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.RequestBody;
 import java.util.Optional;
 
 
@@ -17,8 +22,8 @@ public class QuestionController{
     }
 
     @PatchMapping("/{id}/reviewToday")
-    public ResponseEntity reviewQuestionToday(@PathVariable int id, @RequestBody Question question) {
-        boolean isSuccess = questionService.reviewQuestionToday(id, question.getTimesReviewed());
+    public ResponseEntity reviewToday(@PathVariable int id, @RequestBody Question question) {
+        boolean isSuccess = questionService.reviewToday(id, question.getTimesReviewed());
         if (isSuccess) {
             return ResponseEntity.status(200).build();
         } else {
@@ -27,8 +32,8 @@ public class QuestionController{
     }
 
     @GetMapping("/oldestDue")
-    public ResponseEntity getOldestDueQuestion() {
-        Optional<Question> oldestDue = questionService.getOldestDueQuestion();
+    public ResponseEntity oldestDue() {
+        Optional<Question> oldestDue = questionService.oldestDue();
         if (oldestDue.isPresent()) {
             return ResponseEntity.of(oldestDue);
         } else {

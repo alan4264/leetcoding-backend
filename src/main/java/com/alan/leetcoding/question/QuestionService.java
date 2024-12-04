@@ -15,11 +15,11 @@ public class QuestionService {
         return questionRepository.createQuestionUsingId(id) == 1;
     }
 
-    public boolean reviewQuestionToday(int id, int timesReviewed) {
+    public boolean reviewToday(int id, int timesReviewed) {
         return questionRepository.reviewQuestionToday(id, timesReviewed) == 1;
     }
 
-    public Optional<Question> getOldestDueQuestion() {
+    public Optional<Question> oldestDue() {
         return questionRepository.findOldestDueQuestion();
     }
 }

@@ -93,22 +93,6 @@ public class QuestionAPIV1IntegrationTests {
         assertNull(question.getReviewDueDate());
     }
 
-//    @Test
-//    void testGetQuestionThatResultMatchesDataInDatabase() {
-//        UriComponentsBuilder getURI = UriComponentsBuilder.fromUri(uri).path("/{id}");
-//        int id = 4;
-//        ObjectNode requestJson = new ObjectMapper().createObjectNode()
-//            .put("id", id)
-//            .put("url", "dfsd");
-//        sendHttpRequest("POST", uri, requestJson);
-//
-//        JsonNode responseJson = sendHttpRequest("GET", getURI.build(id));
-//        ObjectNode expectedJson = requestJson.deepCopy()
-//            .putNull("timesReviewed")
-//            .putNull("reviewDueDate");
-//        assertEquals(responseJson, expectedJson);
-//    }
-
     @Test
     void testReviewToday() {
         // Create a question.
