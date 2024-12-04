@@ -94,6 +94,17 @@ public class QuestionAPIV1IntegrationTests {
     }
 
     @Test
+    void testUpdateUrl() {
+        // Confirm url is updated.
+        int id = 10;
+        questionRepository.save(new Question(id, null, null, null));
+        String url = "emovme";
+        questionService.updateUrl(id, url);
+        Question question = questionRepository.findById(id).get();
+        assertEquals(question.getUrl(), url);
+    }
+
+    @Test
     void testReviewToday() {
         // Create a question.
         int id = 4;

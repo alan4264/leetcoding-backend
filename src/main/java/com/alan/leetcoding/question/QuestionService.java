@@ -15,6 +15,10 @@ public class QuestionService {
         return questionRepository.createQuestionUsingId(id) == 1;
     }
 
+    public boolean updateUrl(int id, String url) {
+        return questionRepository.updateUrl(id, url) == 1;
+    }
+
     public boolean reviewToday(int id, int timesReviewed) {
         return questionRepository.reviewQuestionToday(id, timesReviewed) == 1;
     }

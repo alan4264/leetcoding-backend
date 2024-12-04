@@ -18,6 +18,16 @@ public interface QuestionRepository extends JpaRepository<Question, Integer>{
     @Transactional
     int createQuestionUsingId(@Param("id") int id);
 
+    @Query(value = """
+                   UPDATE question
+                   SET url = :url
+                   WHERE id = :id;
+                   """,
+        nativeQuery = true)
+    @Modifying
+    @Transactional
+    int updateUrl(@Param("id") int id, @Param("url") String url);
+
     @Query(value =  """
                     SELECT *
                     FROM question
