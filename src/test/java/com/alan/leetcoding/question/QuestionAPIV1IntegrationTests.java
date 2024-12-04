@@ -21,6 +21,7 @@ import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
 import org.springframework.web.util.UriComponentsBuilder;
+import java.util.Random;
 
 
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
@@ -54,7 +55,7 @@ public class QuestionAPIV1IntegrationTests {
     @Test
     void testJsonFormatOfControllersOutput() {
         // Create a question in the database.
-        int id = 4;
+        int id = new Random().nextInt(100);
         String url = "dfsd";
         int timesReviewed = 3;
         LocalDate reviewDueDate = LocalDate.now();
@@ -83,7 +84,7 @@ public class QuestionAPIV1IntegrationTests {
     @Test
     void testCreateId() {
         // Confirm a row with only an id is created in the database.
-        int id = 6;
+        int id = new Random().nextInt(100);
         questionService.createId(id);
         Question question = questionRepository.findById(id).get();
         assertEquals(question.getId(), id);
@@ -95,7 +96,7 @@ public class QuestionAPIV1IntegrationTests {
     @Test
     void testUpdateUrl() {
         // Confirm url is updated.
-        int id = 10;
+        int id = new Random().nextInt(100);
         questionRepository.save(new Question(id, null, null, null));
         String url = "emovme";
         questionService.updateUrl(id, url);
@@ -106,7 +107,7 @@ public class QuestionAPIV1IntegrationTests {
     @Test
     void testReviewToday() {
         // Create a question.
-        int id = 4;
+        int id = new Random().nextInt(100);
         questionRepository.save(new Question(id, "dfsd", null, null));
 
         // Use the /reviewToday endpoint to update it.
@@ -124,13 +125,14 @@ public class QuestionAPIV1IntegrationTests {
     @Test
     void testOldestDue() {
         // Create the oldest question.
-        int oldestId = 3;
+        int oldestId = new Random().nextInt(100);
         LocalDate oldestReviewDueDate = LocalDate.now().plusDays(-30);
         questionRepository.save(new Question(oldestId, null, null, oldestReviewDueDate));
 
         // Create another question newer than the oldest.
         LocalDate newerReviewDueDate = LocalDate.now().plusDays(-10);
-        questionRepository.save(new Question(4, null, null, newerReviewDueDate));
+        int newerId = new Random().nextInt(100, 200);
+        questionRepository.save(new Question(newerId, null, null, newerReviewDueDate));
 
         // Confirm the oldest question is returned.
         UriComponentsBuilder oldestDueURI = UriComponentsBuilder.fromUri(uri).path("/oldestDue");
