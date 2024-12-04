@@ -39,10 +39,9 @@ public class QuestionAPIV1IntegrationTests {
 
     @DynamicPropertySource
     static void dynamicProperties(DynamicPropertyRegistry registry) {
-        String profile = "testing";
         Dotenv.configure()
             .directory("D:/Projects/leetcoding/backend")
-            .filename(".env." + profile)
+            .filename(".env")
             .systemProperties().load();
     }
 

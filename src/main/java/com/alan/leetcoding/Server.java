@@ -21,7 +21,7 @@ public class Server {
         System.setProperty("spring.profiles.active", profile);
         Dotenv.configure()
             .directory("D:/Projects/leetcoding/backend")
-            .filename(".env." + profile)
+            .filename(".env")
             .systemProperties().load();
 
         System.out.println("leetcoding-backend, %s environment".formatted(profile));
