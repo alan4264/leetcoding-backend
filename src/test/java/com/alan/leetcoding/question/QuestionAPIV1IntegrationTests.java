@@ -21,7 +21,6 @@ import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
 import org.springframework.web.util.UriComponentsBuilder;
-import org.springframework.core.env.Environment;
 
 
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
@@ -29,17 +28,18 @@ public class QuestionAPIV1IntegrationTests {
 
     @LocalServerPort
     private int port;
+
     @Autowired
     private QuestionRepository questionRepository;
+
     @Autowired
     private QuestionService questionService;
+
     private URI uri;
-    @Autowired
-    private Environment environment;
 
     @DynamicPropertySource
     static void dynamicProperties(DynamicPropertyRegistry registry) {
-        String profile = "development";
+        String profile = "testing";
         Dotenv.configure()
             .directory("D:/Projects/leetcoding/backend")
             .filename(".env." + profile)
@@ -116,7 +116,7 @@ public class QuestionAPIV1IntegrationTests {
             .put("timesReviewed", 5);
         sendHttpRequest("PATCH", reviewURI.build(id), body);
 
-        // Its timesReviewed and reviewDueDate fields should be updated.
+        // Confirm its timesReviewed and reviewDueDate fields are updated.
         Question question = questionRepository.findById(id).get();
         assertEquals(question.getTimesReviewed(), 5);
         assertEquals(question.getReviewDueDate(), LocalDate.now().plusDays(30));

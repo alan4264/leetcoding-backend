@@ -43,7 +43,7 @@ tasks.named<BootRun>("bootTestRun") {
     environment["SPRING_PROFILES_ACTIVE"] = "development"
 }
 tasks.named<Test>("test") {
-    environment["SPRING_PROFILES_ACTIVE"] = "development"
+    environment["SPRING_PROFILES_ACTIVE"] = "testing"
     useJUnitPlatform()
 }
 

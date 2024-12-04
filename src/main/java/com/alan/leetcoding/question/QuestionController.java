@@ -14,12 +14,9 @@ import java.util.Optional;
 @RestController
 @RequestMapping("api/v1/questions")
 public class QuestionController{
-    private QuestionService questionService;
 
     @Autowired
-    public QuestionController(QuestionService questionService) {
-        this.questionService = questionService;
-    }
+    private QuestionService questionService;
 
     @PatchMapping("/{id}/reviewToday")
     public ResponseEntity reviewToday(@PathVariable int id, @RequestBody Question question) {
