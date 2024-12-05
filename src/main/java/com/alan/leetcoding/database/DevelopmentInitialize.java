@@ -1,4 +1,4 @@
-package com.alan.leetcoding.config;
+package com.alan.leetcoding.database;
 
 import com.alan.leetcoding.question.Question;
 import com.alan.leetcoding.question.QuestionRepository;
@@ -11,7 +11,7 @@ import java.time.LocalDate;
 
 @Component
 @Profile("development")
-public class DevelopmentInitialData implements CommandLineRunner {
+public class DevelopmentInitialize implements CommandLineRunner {
 
     @Autowired
     private QuestionRepository questionRepository;
