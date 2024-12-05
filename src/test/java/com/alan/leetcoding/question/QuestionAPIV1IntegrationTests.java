@@ -124,17 +124,17 @@ public class QuestionAPIV1IntegrationTests {
 
     @Test
     void testOldestDue() {
-        // Create the oldest question.
+        // Create an oldest question.
         int oldestId = new Random().nextInt(100);
         LocalDate oldestReviewDueDate = LocalDate.now().plusDays(-30);
         questionRepository.save(new Question(oldestId, null, null, oldestReviewDueDate));
 
-        // Create another question newer than the oldest.
+        // Create a newer question.
         LocalDate newerReviewDueDate = LocalDate.now().plusDays(-10);
         int newerId = new Random().nextInt(100, 200);
         questionRepository.save(new Question(newerId, null, null, newerReviewDueDate));
 
-        // Confirm the oldest question is returned.
+        // Confirm the oldest question is returned from the endpoint.
         UriComponentsBuilder oldestDueURI = UriComponentsBuilder.fromUri(uri).path("/oldestDue");
         JsonNode responseJson = sendHttpRequest("GET", oldestDueURI.build().toUri());
         assertEquals(responseJson.get("id").asInt(), oldestId);
