@@ -82,22 +82,9 @@ public class QuestionAPIV1IntegrationTests {
     }
 
     @Test
-    void testCreateId() {
-        // Confirm a row with only an id is created in the database.
-        int id = new Random().nextInt(100);
-        questionService.createId(id);
-        Question question = questionRepository.findById(id).get();
-        assertEquals(question.getId(), id);
-        assertNull(question.getUrl());
-        assertNull(question.getTimesReviewed());
-        assertNull(question.getReviewDueDate());
-    }
-
-    @Test
     void testUpdateUrl() {
-        // Confirm url is updated.
+        // Confirm a new row is created, containing id and url.
         int id = new Random().nextInt(100);
-        questionRepository.save(new Question(id, null, null, null));
         String url = "emovme";
         questionService.updateUrl(id, url);
         Question question = questionRepository.findById(id).get();

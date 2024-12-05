@@ -9,20 +9,12 @@ import java.util.Optional;
 
 
 public interface QuestionRepository extends JpaRepository<Question, Integer>{
-    @Query(value = """
-                   INSERT INTO question (id)
-                   VALUES (:id);
-                   """,
-        nativeQuery = true)
-    @Modifying
-    @Transactional
-    int createQuestionUsingId(@Param("id") int id);
-
-    @Query(value = """
-                   UPDATE question
-                   SET url = :url
-                   WHERE id = :id;
-                   """,
+    @Query(value =  """
+                    INSERT INTO question (id, url)
+                    VALUES (:id, :url)
+                    ON DUPLICATE KEY UPDATE
+                        url = VALUES(url);
+                    """,
         nativeQuery = true)
     @Modifying
     @Transactional

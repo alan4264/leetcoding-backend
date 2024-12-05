@@ -11,10 +11,6 @@ public class QuestionService {
     @Autowired
     private QuestionRepository questionRepository;
 
-    public boolean createId(int id) {
-        return questionRepository.createQuestionUsingId(id) == 1;
-    }
-
     public boolean updateUrl(int id, String url) {
         return questionRepository.updateUrl(id, url) == 1;
     }
