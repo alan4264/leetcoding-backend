@@ -3,7 +3,6 @@ package com.alan.leetcoding.question;
 import static com.alan.tools.Http.sendHttpRequest;
 import static com.alan.tools.StaticMethods.traceIfException;
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertNull;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.node.ArrayNode;
@@ -23,6 +22,7 @@ import java.util.ArrayList;
 import java.util.List;
 import org.springframework.web.util.UriComponentsBuilder;
 import java.util.Random;
+
 
 @ActiveProfiles("testing")
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
@@ -83,13 +83,26 @@ public class QuestionAPIV1IntegrationTests {
     }
 
     @Test
-    void testUpdateUrl() {
+    void testUpdateUrlWithNewQuestion() {
         // Confirm a new row is created, containing id and url.
         int id = new Random().nextInt(100);
         String url = "emovme";
         questionService.updateUrl(id, url);
         Question question = questionRepository.findById(id).get();
         assertEquals(question.getUrl(), url);
+    }
+
+    @Test
+    void testUpdateUrlOfExistingQuestion() {
+        // Confirm only the url field is updated, other fields unchanged.
+        int id = new Random().nextInt(100);
+        Question before = questionRepository.save(new Question(id, "deo", 3, LocalDate.now()));
+        String url = "emovme";
+        questionService.updateUrl(id, url);
+        Question after = questionRepository.findById(id).get();
+        assertEquals(after.getUrl(), url);
+        assertEquals(after.getTimesReviewed(), before.getTimesReviewed());
+        assertEquals(after.getReviewDueDate(), before.getReviewDueDate());
     }
 
     @Test
