@@ -2,12 +2,10 @@ package com.alan.leetcoding;
 
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
-import org.springframework.web.bind.annotation.RestController;
 import io.github.cdimascio.dotenv.Dotenv;
 
 
 @SpringBootApplication
-@RestController
 public class Server {
     public static void main(String[] args) {
         Dotenv.configure()

@@ -5,13 +5,13 @@ import com.alan.leetcoding.question.QuestionRepository;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.CommandLineRunner;
 import org.springframework.context.annotation.Profile;
-import org.springframework.stereotype.Component;
 import java.time.LocalDate;
+import org.springframework.stereotype.Component;
 
 
-@Component
+//@Component
 @Profile("development")
-public class DevelopmentData implements CommandLineRunner {
+public class AddMockData implements CommandLineRunner {
 
     @Autowired
     private QuestionRepository questionRepository;

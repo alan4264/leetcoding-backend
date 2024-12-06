@@ -1,5 +1,6 @@
 package com.alan.leetcoding.database;
 
+import com.alan.leetcoding.question.QuestionService;
 import org.jsoup.Jsoup;
 import org.jsoup.nodes.Document;
 import java.nio.file.Path;
@@ -10,10 +11,19 @@ import static com.alan.tools.StaticMethods.traceIfException;
 import java.nio.file.Files;
 import java.util.List;
 import java.util.stream.Collectors;
+import org.springframework.context.annotation.Lazy;
+import org.springframework.stereotype.Component;
+import org.springframework.beans.factory.annotation.Autowired;
 
 
+@Component
+@Lazy
 public class ImportAllProblems {
-    private static void importAllProblemsPage(Path filePath) {
+
+    @Autowired
+    private QuestionService questionService;
+
+    private void importAllProblemsPage(Path filePath) {
         Document document = traceIfException(() -> Jsoup.parse(filePath, "UTF-8"));
         Elements rows = document.getElementsByAttributeValue("role", "row");
         for (int rowI = 1; rowI < rows.size(); rowI++) {
@@ -24,10 +34,10 @@ public class ImportAllProblems {
             }
             int id = Integer.parseInt(link.ownText().split("\\.")[0]);
             String url = link.attribute("href").getValue();
-            System.out.println(id);
+            questionService.updateUrl(id, url);
         }
     }
-    private static void importAllProblems() {
+    public void importAllProblems() {
         Path folderPath = Paths.get("input", "all-problems");
         List<Path> paths = traceIfException(() ->
             Files.walk(folderPath, 1)
@@ -37,8 +47,5 @@ public class ImportAllProblems {
         for (Path path : paths) {
             importAllProblemsPage(path);
         }
-    }
-    public static void main(String[] args) {
-        importAllProblems();
     }
 }
