@@ -11,8 +11,8 @@ public class QuestionService {
     @Autowired
     private QuestionRepository questionRepository;
 
-    public boolean updateUrl(int id, String url) {
-        return questionRepository.updateUrl(id, url) == 1;
+    public void updateUrl(int id, String url) {
+        questionRepository.updateUrl(id, url);
     }
 
     public boolean reviewToday(int id, int timesReviewed) {

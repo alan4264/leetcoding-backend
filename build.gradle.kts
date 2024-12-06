@@ -40,10 +40,9 @@ tasks.named<BootJar>("bootJar") {
     archiveVersion.set("0.0.0")
 }
 tasks.named<BootRun>("bootTestRun") {
-    environment["SPRING_PROFILES_ACTIVE"] = "development"
+    jvmArgs = listOf("-Dspring.profiles.active=development")
 }
 tasks.named<Test>("test") {
-    environment["SPRING_PROFILES_ACTIVE"] = "testing"
     useJUnitPlatform()
 }
 

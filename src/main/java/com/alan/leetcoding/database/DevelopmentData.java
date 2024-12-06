@@ -11,7 +11,7 @@ import java.time.LocalDate;
 
 @Component
 @Profile("development")
-public class DevelopmentInitialize implements CommandLineRunner {
+public class DevelopmentData implements CommandLineRunner {
 
     @Autowired
     private QuestionRepository questionRepository;

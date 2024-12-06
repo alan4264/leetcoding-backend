@@ -10,20 +10,15 @@ import io.github.cdimascio.dotenv.Dotenv;
 @RestController
 public class Server {
     public static void main(String[] args) {
-        // Determine spring profile from the environment.
-        String profile = "testing";
-        String profileFromEnvironment = System.getenv("SPRING_PROFILES_ACTIVE");
-        if (profileFromEnvironment != null) {
-            profile = profileFromEnvironment;
-        }
-
-        System.setProperty("spring.profiles.active", profile);
         Dotenv.configure()
             .directory("D:/Projects/leetcoding/backend")
             .filename(".env")
             .systemProperties().load();
-        System.out.println("leetcoding-backend, %s environment".formatted(profile));
-        System.out.println("is now running...");
+        String message =    """
+                            leetcoding-backend, %s environment, is now running...
+                            
+                            """.formatted(System.getProperty("spring.profiles.active"));
+        System.out.print(message);
         SpringApplication.run(Server.class, args);
     }
 }
