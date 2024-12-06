@@ -16,6 +16,8 @@ public class QuestionService {
     }
 
     public boolean reviewToday(int id, int timesReviewed) {
+        timesReviewed = Math.max(timesReviewed, 1);
+        timesReviewed = Math.min(timesReviewed, 6);
         return questionRepository.reviewQuestionToday(id, timesReviewed) == 1;
     }
 
