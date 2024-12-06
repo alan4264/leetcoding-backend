@@ -24,6 +24,8 @@ dependencies {
     implementation("org.springframework.boot:spring-boot-starter-data-jpa")
     implementation("io.github.cdimascio:dotenv-java:3.0.0")
     implementation("com.alan.tools:java-tools:0.1.0")
+    implementation("org.jsoup:jsoup:1.18.1")
+
     compileOnly("org.projectlombok:lombok:1.18.34")
     annotationProcessor("org.projectlombok:lombok:1.18.34")
     runtimeOnly("mysql:mysql-connector-java:8.0.33")
