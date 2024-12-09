@@ -11,6 +11,10 @@ public class QuestionService {
     @Autowired
     private QuestionRepository questionRepository;
 
+    public int duesCount() {
+        return questionRepository.duesCount();
+    }
+
     public Optional<Question> oldestDue() {
         return questionRepository.oldestDue();
     }

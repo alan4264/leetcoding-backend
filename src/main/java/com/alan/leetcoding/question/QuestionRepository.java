@@ -10,6 +10,14 @@ import java.util.Optional;
 
 public interface QuestionRepository extends JpaRepository<Question, Integer>{
     @Query(value =  """
+                    SELECT COUNT(*)
+                    FROM question
+                    WHERE review_due_date <= CURRENT_DATE();
+                    """,
+        nativeQuery = true)
+    int duesCount();
+
+    @Query(value =  """
                     SELECT *
                     FROM question
                     WHERE review_due_date <= CURRENT_DATE()

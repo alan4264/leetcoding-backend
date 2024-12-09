@@ -21,7 +21,6 @@ import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
 import org.springframework.web.util.UriComponentsBuilder;
-import java.util.Random;
 import java.util.concurrent.ThreadLocalRandom;
 
 
@@ -84,26 +83,36 @@ public class QuestionAPIV1IntegrationTests {
     }
 
     @Test
-    void testUpdateUrlWithNewQuestion() {
-        // Confirm a new row is created, containing id and url.
-        int id = ThreadLocalRandom.current().nextInt(1, 100);
-        String url = "emovme";
-        questionService.updateUrl(id, url);
-        Question question = questionRepository.findById(id).get();
-        assertEquals(question.getUrl(), url);
+    void testDuesCount() {
+        // Create 3 due questions. 1 non-due question.
+        questionRepository.save(new Question(1, null, null, LocalDate.now().plusDays(-10)));
+        questionRepository.save(new Question(2, null, null, LocalDate.now().plusDays(10)));
+        questionRepository.save(new Question(3, null, null, LocalDate.now().plusDays(-50)));
+        questionRepository.save(new Question(4, null, null, LocalDate.now().plusDays(-30)));
+
+        // Confirm only the due questions are counted.
+        UriComponentsBuilder duesCountUri = UriComponentsBuilder.fromUri(uri).path("/duesCount");
+        JsonNode responseJson = sendHttpRequest("GET", duesCountUri.build().toUri());
+        assertEquals(responseJson.asInt(), 3);
     }
 
+
     @Test
-    void testUpdateUrlOfExistingQuestion() {
-        // Confirm only the url field is updated, other fields unchanged.
-        int id = ThreadLocalRandom.current().nextInt(1, 100);
-        Question before = questionRepository.save(new Question(id, "deo", 3, LocalDate.now()));
-        String url = "emovme";
-        questionService.updateUrl(id, url);
-        Question after = questionRepository.findById(id).get();
-        assertEquals(after.getUrl(), url);
-        assertEquals(after.getTimesReviewed(), before.getTimesReviewed());
-        assertEquals(after.getReviewDueDate(), before.getReviewDueDate());
+    void testOldestDue() {
+        // Create an oldest question.
+        int oldestId = ThreadLocalRandom.current().nextInt(1, 100);
+        LocalDate oldestReviewDueDate = LocalDate.now().plusDays(-30);
+        questionRepository.save(new Question(oldestId, null, null, oldestReviewDueDate));
+
+        // Create a newer question.
+        LocalDate newerReviewDueDate = LocalDate.now().plusDays(-10);
+        int newerId = ThreadLocalRandom.current().nextInt(100, 200);
+        questionRepository.save(new Question(newerId, null, null, newerReviewDueDate));
+
+        // Confirm the oldest question is returned from the endpoint.
+        UriComponentsBuilder oldestDueURI = UriComponentsBuilder.fromUri(uri).path("/oldestDue");
+        JsonNode responseJson = sendHttpRequest("GET", oldestDueURI.build().toUri());
+        assertEquals(responseJson.get("id").asInt(), oldestId);
     }
 
     @Test
@@ -125,20 +134,25 @@ public class QuestionAPIV1IntegrationTests {
     }
 
     @Test
-    void testOldestDue() {
-        // Create an oldest question.
-        int oldestId = ThreadLocalRandom.current().nextInt(1, 100);
-        LocalDate oldestReviewDueDate = LocalDate.now().plusDays(-30);
-        questionRepository.save(new Question(oldestId, null, null, oldestReviewDueDate));
+    void testUpdateUrlWithNewQuestion() {
+        // Confirm a new row is created, containing id and url.
+        int id = ThreadLocalRandom.current().nextInt(1, 100);
+        String url = "emovme";
+        questionService.updateUrl(id, url);
+        Question question = questionRepository.findById(id).get();
+        assertEquals(question.getUrl(), url);
+    }
 
-        // Create a newer question.
-        LocalDate newerReviewDueDate = LocalDate.now().plusDays(-10);
-        int newerId = ThreadLocalRandom.current().nextInt(100, 200);
-        questionRepository.save(new Question(newerId, null, null, newerReviewDueDate));
-
-        // Confirm the oldest question is returned from the endpoint.
-        UriComponentsBuilder oldestDueURI = UriComponentsBuilder.fromUri(uri).path("/oldestDue");
-        JsonNode responseJson = sendHttpRequest("GET", oldestDueURI.build().toUri());
-        assertEquals(responseJson.get("id").asInt(), oldestId);
+    @Test
+    void testUpdateUrlOfExistingQuestion() {
+        // Confirm only the url field is updated, other fields unchanged.
+        int id = ThreadLocalRandom.current().nextInt(1, 100);
+        Question before = questionRepository.save(new Question(id, "deo", 3, LocalDate.now()));
+        String url = "emovme";
+        questionService.updateUrl(id, url);
+        Question after = questionRepository.findById(id).get();
+        assertEquals(after.getUrl(), url);
+        assertEquals(after.getTimesReviewed(), before.getTimesReviewed());
+        assertEquals(after.getReviewDueDate(), before.getReviewDueDate());
     }
 }

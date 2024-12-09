@@ -18,6 +18,11 @@ public class QuestionController{
     @Autowired
     private QuestionService questionService;
 
+    @GetMapping("/duesCount")
+    public ResponseEntity duesCount() {
+        return ResponseEntity.ok(questionService.duesCount());
+    }
+
     @GetMapping("/oldestDue")
     public ResponseEntity oldestDue() {
         Optional<Question> oldestDue = questionService.oldestDue();
