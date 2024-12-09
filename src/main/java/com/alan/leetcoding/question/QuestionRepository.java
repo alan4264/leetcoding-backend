@@ -31,7 +31,7 @@ public interface QuestionRepository extends JpaRepository<Question, Integer>{
                     WITH WaitDays AS (
                         SELECT wait_days as result
                         FROM review_interval
-                        WHERE times_reviewed = LEAST(:timesReviewed, 6)
+                        WHERE times_reviewed = :timesReviewed
                         LIMIT 1
                     )
                     UPDATE question
