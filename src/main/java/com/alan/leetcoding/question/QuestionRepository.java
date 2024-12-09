@@ -10,17 +10,6 @@ import java.util.Optional;
 
 public interface QuestionRepository extends JpaRepository<Question, Integer>{
     @Query(value =  """
-                    INSERT INTO question (id, url)
-                    VALUES (:id, :url)
-                    ON DUPLICATE KEY UPDATE
-                        url = VALUES(url);
-                    """,
-        nativeQuery = true)
-    @Modifying
-    @Transactional
-    int updateUrl(@Param("id") int id, @Param("url") String url);
-
-    @Query(value =  """
                     SELECT *
                     FROM question
                     WHERE review_due_date <= CURRENT_DATE()
@@ -28,7 +17,7 @@ public interface QuestionRepository extends JpaRepository<Question, Integer>{
                     LIMIT 1;
                     """,
         nativeQuery = true)
-    Optional<Question> findOldestDueQuestion();
+    Optional<Question> oldestDue();
 
     @Query(value =  """
                     WITH WaitDays AS (
@@ -45,5 +34,16 @@ public interface QuestionRepository extends JpaRepository<Question, Integer>{
         nativeQuery = true)
     @Modifying
     @Transactional
-    int reviewQuestionToday(@Param("id") int id, @Param("timesReviewed") int timesReviewed);
+    int reviewToday(@Param("id") int id, @Param("timesReviewed") int timesReviewed);
+
+    @Query(value =  """
+                    INSERT INTO question (id, url)
+                    VALUES (:id, :url)
+                    ON DUPLICATE KEY UPDATE
+                        url = VALUES(url);
+                    """,
+        nativeQuery = true)
+    @Modifying
+    @Transactional
+    int updateUrl(@Param("id") int id, @Param("url") String url);
 }

@@ -18,16 +18,6 @@ public class QuestionController{
     @Autowired
     private QuestionService questionService;
 
-    @PatchMapping("/{id}/reviewToday")
-    public ResponseEntity reviewToday(@PathVariable int id, @RequestBody Question question) {
-        boolean isSuccess = questionService.reviewToday(id, question.getTimesReviewed());
-        if (isSuccess) {
-            return ResponseEntity.status(200).build();
-        } else {
-            return ResponseEntity.status(404).build();
-        }
-    }
-
     @GetMapping("/oldestDue")
     public ResponseEntity oldestDue() {
         Optional<Question> oldestDue = questionService.oldestDue();
@@ -35,6 +25,16 @@ public class QuestionController{
             return ResponseEntity.of(oldestDue);
         } else {
             return ResponseEntity.noContent().build();
+        }
+    }
+
+    @PatchMapping("/{id}/reviewToday")
+    public ResponseEntity reviewToday(@PathVariable int id, @RequestBody Question question) {
+        boolean isSuccess = questionService.reviewToday(id, question.getTimesReviewed());
+        if (isSuccess) {
+            return ResponseEntity.status(200).build();
+        } else {
+            return ResponseEntity.status(404).build();
         }
     }
 }

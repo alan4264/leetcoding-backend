@@ -11,17 +11,17 @@ public class QuestionService {
     @Autowired
     private QuestionRepository questionRepository;
 
-    public void updateUrl(int id, String url) {
-        questionRepository.updateUrl(id, url);
+    public Optional<Question> oldestDue() {
+        return questionRepository.oldestDue();
     }
 
     public boolean reviewToday(int id, int timesReviewed) {
         timesReviewed = Math.max(timesReviewed, 1);
         timesReviewed = Math.min(timesReviewed, 6);
-        return questionRepository.reviewQuestionToday(id, timesReviewed) == 1;
+        return questionRepository.reviewToday(id, timesReviewed) == 1;
     }
 
-    public Optional<Question> oldestDue() {
-        return questionRepository.findOldestDueQuestion();
+    public void updateUrl(int id, String url) {
+        questionRepository.updateUrl(id, url);
     }
 }
