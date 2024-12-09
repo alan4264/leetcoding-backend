@@ -49,15 +49,16 @@ tasks.named<Test>("test") {
 }
 
 // Create some custom gradle tasks.
+val groupName = "0_server"
 tasks.register("Build") {
-    group = "0_project"
+    group = groupName
     dependsOn("bootJar")
 }
 tasks.register("RunDevelopmentServer") {
-    group = "0_project"
+    group = groupName
     dependsOn("bootTestRun")
 }
 tasks.register("Test") {
-    group = "0_project"
+    group = groupName
     dependsOn("test")
 }
