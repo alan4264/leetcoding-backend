@@ -8,8 +8,8 @@ import org.springframework.context.annotation.Profile;
 import org.springframework.stereotype.Component;
 
 
-//@Component
-@Profile("development")
+@Component
+@Profile("none")
 public class RunOnce implements CommandLineRunner {
 
     @Autowired
@@ -19,12 +19,12 @@ public class RunOnce implements CommandLineRunner {
     private QuestionService questionService;
 
     @Autowired
-    private ImportAllProblems i;
+    private ImportAllProblems task;
 
     @Override
     public void run(String... args) throws Exception {
-        System.out.println("RunOnce executed.");
-        i.importAllProblems();
-
+        System.out.println("RunOnce started...");
+        task.importAllProblems();
+        System.out.println("RunOnce finished.");
     }
 }

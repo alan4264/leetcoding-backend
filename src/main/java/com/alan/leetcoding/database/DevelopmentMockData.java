@@ -11,7 +11,7 @@ import org.springframework.stereotype.Component;
 
 @Component
 @Profile("development")
-public class MockData implements CommandLineRunner {
+public class DevelopmentMockData implements CommandLineRunner {
 
     @Autowired
     private QuestionRepository questionRepository;

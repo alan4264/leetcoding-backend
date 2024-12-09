@@ -38,7 +38,7 @@ public class ImportAllProblems {
         }
     }
     public void importAllProblems() {
-        Path folderPath = Paths.get("input", "all-problems");
+        Path folderPath = Paths.get("D:/Projects/leetcoding/backend/input", "all-problems");
         List<Path> paths = traceIfException(() ->
             Files.walk(folderPath, 1)
                 .filter((path) -> Files.isRegularFile(path))
