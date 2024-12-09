@@ -22,6 +22,7 @@ import java.util.ArrayList;
 import java.util.List;
 import org.springframework.web.util.UriComponentsBuilder;
 import java.util.Random;
+import java.util.concurrent.ThreadLocalRandom;
 
 
 @ActiveProfiles("testing")
@@ -56,7 +57,7 @@ public class QuestionAPIV1IntegrationTests {
     @Test
     void testJsonFormatOfControllersOutput() {
         // Create a question in the database.
-        int id = new Random().nextInt(100);
+        int id = ThreadLocalRandom.current().nextInt(1, 100);
         String url = "dfsd";
         int timesReviewed = 3;
         LocalDate reviewDueDate = LocalDate.now();
@@ -85,7 +86,7 @@ public class QuestionAPIV1IntegrationTests {
     @Test
     void testUpdateUrlWithNewQuestion() {
         // Confirm a new row is created, containing id and url.
-        int id = new Random().nextInt(100);
+        int id = ThreadLocalRandom.current().nextInt(1, 100);
         String url = "emovme";
         questionService.updateUrl(id, url);
         Question question = questionRepository.findById(id).get();
@@ -95,7 +96,7 @@ public class QuestionAPIV1IntegrationTests {
     @Test
     void testUpdateUrlOfExistingQuestion() {
         // Confirm only the url field is updated, other fields unchanged.
-        int id = new Random().nextInt(100);
+        int id = ThreadLocalRandom.current().nextInt(1, 100);
         Question before = questionRepository.save(new Question(id, "deo", 3, LocalDate.now()));
         String url = "emovme";
         questionService.updateUrl(id, url);
@@ -108,7 +109,7 @@ public class QuestionAPIV1IntegrationTests {
     @Test
     void testReviewToday() {
         // Create a question.
-        int id = new Random().nextInt(100);
+        int id = ThreadLocalRandom.current().nextInt(1, 100);
         questionRepository.save(new Question(id, "dfsd", null, null));
 
         // Use the /reviewToday endpoint to update it.
@@ -126,13 +127,13 @@ public class QuestionAPIV1IntegrationTests {
     @Test
     void testOldestDue() {
         // Create an oldest question.
-        int oldestId = new Random().nextInt(100);
+        int oldestId = ThreadLocalRandom.current().nextInt(1, 100);
         LocalDate oldestReviewDueDate = LocalDate.now().plusDays(-30);
         questionRepository.save(new Question(oldestId, null, null, oldestReviewDueDate));
 
         // Create a newer question.
         LocalDate newerReviewDueDate = LocalDate.now().plusDays(-10);
-        int newerId = new Random().nextInt(100, 200);
+        int newerId = ThreadLocalRandom.current().nextInt(100, 200);
         questionRepository.save(new Question(newerId, null, null, newerReviewDueDate));
 
         // Confirm the oldest question is returned from the endpoint.

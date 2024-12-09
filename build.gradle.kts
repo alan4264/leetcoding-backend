@@ -50,14 +50,14 @@ tasks.named<Test>("test") {
 
 // Create some custom gradle tasks.
 tasks.register("Build") {
-    group = "popular"
+    group = "0_project"
     dependsOn("bootJar")
 }
-tasks.register("RunDevelopmentApp") {
-    group = "popular"
+tasks.register("RunDevelopmentServer") {
+    group = "0_project"
     dependsOn("bootTestRun")
 }
 tasks.register("Test") {
-    group = "popular"
+    group = "0_project"
     dependsOn("test")
 }
