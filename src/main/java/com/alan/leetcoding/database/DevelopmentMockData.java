@@ -18,10 +18,16 @@ public class DevelopmentMockData implements CommandLineRunner {
 
     @Override
     public void run(String... args) throws Exception {
-        for (int id = 1; id <= 3; id++) {
-            Question question = questionRepository.findById(id).get();
-            question.setReviewDueDate(LocalDate.now().minusDays(id));
-            questionRepository.save(question);
-        }
+        Question question = questionRepository.findById(2000).get();
+        question.setReviewDueDate(LocalDate.now().minusDays(1));
+        questionRepository.save(question);
+
+        Question question2 = questionRepository.findById(738).get();
+        question2.setReviewDueDate(LocalDate.now().minusDays(1));
+        questionRepository.save(question2);
+
+        Question question3 = questionRepository.findById(12).get();
+        question3.setReviewDueDate(LocalDate.now().minusDays(1));
+        questionRepository.save(question3);
     }
 }
