@@ -3,6 +3,7 @@ package com.alan.leetcoding;
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
 import io.github.cdimascio.dotenv.Dotenv;
+import static com.alan.tools.StaticMethods.printRunningMessage;
 
 
 @SpringBootApplication
@@ -12,11 +13,7 @@ public class Server {
             .directory("D:/Projects/leetcoding/backend")
             .filename(".env")
             .systemProperties().load();
-        String message =    """
-                            leetcoding-backend, %s environment, is now running...
-                            
-                            """.formatted(System.getProperty("spring.profiles.active"));
-        System.out.print(message);
+        printRunningMessage();
         SpringApplication.run(Server.class, args);
     }
 }
