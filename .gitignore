@@ -1,6 +1,5 @@
 .gradle
 gradle*
-!gradle.properties
 .idea
 build
 .env

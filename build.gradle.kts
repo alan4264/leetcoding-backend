@@ -1,4 +1,5 @@
 import org.springframework.boot.gradle.tasks.run.BootRun
+import java.util.Properties
 
 
 plugins {
@@ -29,15 +30,12 @@ dependencies {
     testRuntimeOnly("org.junit.platform:junit-platform-launcher:1.11.1")
 }
 
-val version: String by project
-
-setVersion(version)
-
-java {
-    toolchain {
-        languageVersion = JavaLanguageVersion.of(17)
-    }
+// Project settings.
+val projectProperties = Properties().apply {
+    load(rootDir.resolve("project.properties").inputStream())
 }
+setVersion(projectProperties.getProperty("version"))
+java.toolchain.languageVersion.set(JavaLanguageVersion.of(projectProperties.getProperty("javaVersion")))
 
 // Modify existing gradle tasks.
 tasks.named<BootRun>("bootTestRun") {
@@ -48,16 +46,15 @@ tasks.named<Test>("test") {
 }
 
 // Create custom gradle tasks.
-val groupName = "0-custom"
 tasks.register("Build") {
-    group = groupName
+    group = projectProperties.getProperty("customGradleGroup")
     dependsOn("bootJar")
 }
 tasks.register("RunDevelopmentServer") {
-    group = groupName
+    group = projectProperties.getProperty("customGradleGroup")
     dependsOn("bootTestRun")
 }
 tasks.register("Test") {
-    group = groupName
+    group = projectProperties.getProperty("customGradleGroup")
     dependsOn("test")
 }

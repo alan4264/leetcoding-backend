@@ -1,5 +1,8 @@
+import java.util.Properties
 
 
-val name: String by settings
+val projectProperties = Properties().apply {
+    load(rootDir.resolve("project.properties").inputStream())
+}
 
-rootProject.name = name
+rootProject.name = projectProperties.getProperty("name")
