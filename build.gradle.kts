@@ -1,4 +1,3 @@
-import org.springframework.boot.gradle.tasks.bundling.BootJar
 import org.springframework.boot.gradle.tasks.run.BootRun
 
 
@@ -6,12 +5,6 @@ plugins {
     java
     id("org.springframework.boot") version "3.3.4"
     id("io.spring.dependency-management") version "1.1.6"
-}
-
-java {
-    toolchain {
-        languageVersion = JavaLanguageVersion.of(17)
-    }
 }
 
 repositories {
@@ -36,11 +29,17 @@ dependencies {
     testRuntimeOnly("org.junit.platform:junit-platform-launcher:1.11.1")
 }
 
-// Modify some original gradle tasks.
-tasks.named<BootJar>("bootJar") {
-    archiveBaseName.set("leetcoding-backend")
-    archiveVersion.set("0.0.0")
+val version: String by project
+
+setVersion(version)
+
+java {
+    toolchain {
+        languageVersion = JavaLanguageVersion.of(17)
+    }
 }
+
+// Modify existing gradle tasks.
 tasks.named<BootRun>("bootTestRun") {
     jvmArgs = listOf("-Dspring.profiles.active=development")
 }
@@ -48,8 +47,8 @@ tasks.named<Test>("test") {
     useJUnitPlatform()
 }
 
-// Create some custom gradle tasks.
-val groupName = "0_server"
+// Create custom gradle tasks.
+val groupName = "0-custom"
 tasks.register("Build") {
     group = groupName
     dependsOn("bootJar")
