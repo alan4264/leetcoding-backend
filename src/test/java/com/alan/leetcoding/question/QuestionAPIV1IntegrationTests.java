@@ -8,8 +8,10 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.node.ArrayNode;
 import com.fasterxml.jackson.databind.node.ObjectNode;
 import io.github.cdimascio.dotenv.Dotenv;
+import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.TestInstance;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.web.server.LocalServerPort;
@@ -26,6 +28,7 @@ import java.util.concurrent.ThreadLocalRandom;
 
 @ActiveProfiles("testing")
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
+@TestInstance(TestInstance.Lifecycle.PER_CLASS)
 public class QuestionAPIV1IntegrationTests {
 
     @LocalServerPort
@@ -38,6 +41,7 @@ public class QuestionAPIV1IntegrationTests {
     private QuestionService questionService;
 
     private URI uri;
+    private URI dueQuestionToReviewFirstUri;
 
     @DynamicPropertySource
     static void dynamicProperties(DynamicPropertyRegistry registry) {
@@ -47,10 +51,16 @@ public class QuestionAPIV1IntegrationTests {
             .systemProperties().load();
     }
 
+    @BeforeAll
+    void setUri() {
+        uri = traceIfException(() -> new URI("http", null, "localhost", port, "/api/v1/questions", null, null));
+        dueQuestionToReviewFirstUri = UriComponentsBuilder.fromUri(uri).path("/dueQuestionToReviewFirst")
+            .build().toUri();
+    }
+
     @BeforeEach
     void clearDatabase() {
         questionRepository.deleteAll();
-        uri = traceIfException(() -> new URI("http", null, "localhost", port, "/api/v1/questions", null, null));
     }
 
     @Test
@@ -63,8 +73,7 @@ public class QuestionAPIV1IntegrationTests {
         questionRepository.save(new Question(id, url, timesReviewed, reviewDueDate));
 
         // Retrieve its Json representation from the server.
-        UriComponentsBuilder oldestDueURI = UriComponentsBuilder.fromUri(uri).path("/oldestDue");
-        JsonNode responseJson = sendHttpRequest("GET", oldestDueURI.build(id));
+        JsonNode responseJson = sendHttpRequest("GET", dueQuestionToReviewFirstUri);
 
         // Spring Boot's Json representation of Dates is like this.
         List<Integer> numbers = new ArrayList<>();
@@ -98,21 +107,20 @@ public class QuestionAPIV1IntegrationTests {
 
 
     @Test
-    void testOldestDue() {
-        // Create an oldest question.
-        int oldestId = ThreadLocalRandom.current().nextInt(1, 100);
-        LocalDate oldestReviewDueDate = LocalDate.now().plusDays(-30);
-        questionRepository.save(new Question(oldestId, null, null, oldestReviewDueDate));
+    void testDueQuestionToReviewFirst() {
+        // Create an older due question.
+        int olderId = ThreadLocalRandom.current().nextInt(1, 100);
+        LocalDate olderDueDate = LocalDate.now().plusDays(-30);
+        questionRepository.save(new Question(olderId, null, null, olderDueDate));
 
-        // Create a newer question.
+        // Create a newer due question.
         LocalDate newerReviewDueDate = LocalDate.now().plusDays(-10);
         int newerId = ThreadLocalRandom.current().nextInt(100, 200);
         questionRepository.save(new Question(newerId, null, null, newerReviewDueDate));
 
-        // Confirm the oldest question is returned from the endpoint.
-        UriComponentsBuilder oldestDueURI = UriComponentsBuilder.fromUri(uri).path("/oldestDue");
-        JsonNode responseJson = sendHttpRequest("GET", oldestDueURI.build().toUri());
-        assertEquals(responseJson.get("id").asInt(), oldestId);
+        // Confirm the newer due question is returned from the endpoint.
+        JsonNode responseJson = sendHttpRequest("GET", dueQuestionToReviewFirstUri);
+        assertEquals(responseJson.get("id").asInt(), newerId);
     }
 
     @Test

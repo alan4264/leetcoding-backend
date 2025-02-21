@@ -23,11 +23,11 @@ public class QuestionController{
         return ResponseEntity.ok(questionService.duesCount());
     }
 
-    @GetMapping("/oldestDue")
-    public ResponseEntity oldestDue() {
-        Optional<Question> oldestDue = questionService.oldestDue();
-        if (oldestDue.isPresent()) {
-            return ResponseEntity.of(oldestDue);
+    @GetMapping("/dueQuestionToReviewFirst")
+    public ResponseEntity dueQuestionToReivewFirst() {
+        Optional<Question> dueQuestion = questionService.dueQuestionToReivewFirst();
+        if (dueQuestion.isPresent()) {
+            return ResponseEntity.of(dueQuestion);
         } else {
             return ResponseEntity.noContent().build();
         }

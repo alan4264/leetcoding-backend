@@ -15,8 +15,8 @@ public class QuestionService {
         return questionRepository.duesCount();
     }
 
-    public Optional<Question> oldestDue() {
-        return questionRepository.oldestDue();
+    public Optional<Question> dueQuestionToReivewFirst() {
+        return questionRepository.dueQuestionToReivewFirst();
     }
 
     public boolean reviewToday(int id, int timesReviewed) {

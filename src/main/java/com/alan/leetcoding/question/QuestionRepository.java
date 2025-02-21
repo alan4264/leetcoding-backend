@@ -21,11 +21,11 @@ public interface QuestionRepository extends JpaRepository<Question, Integer>{
                     SELECT *
                     FROM question
                     WHERE review_due_date <= CURRENT_DATE()
-                    ORDER BY review_due_date ASC
+                    ORDER BY review_due_date DESC
                     LIMIT 1;
                     """,
         nativeQuery = true)
-    Optional<Question> oldestDue();
+    Optional<Question> dueQuestionToReivewFirst();
 
     @Query(value =  """
                     WITH WaitDays AS (
